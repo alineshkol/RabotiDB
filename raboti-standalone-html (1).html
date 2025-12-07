@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raboti Semi Tech Results Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(to bottom right, #dbeafe, #e0f2fe, #ccfbf1); min-height: 100vh; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
+        .header { background: linear-gradient(135deg, #286177 0%, #5a9bb5 100%); padding: 2rem 0; }
+        .header-content { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+        .header-left { display: flex; align-items: center; gap: 1.5rem; }
+        .logo { width: 140px; height: 140px; border-radius: 50%; border: 4px solid rgba(255,255,255,0.3); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Crect fill='%2389c4d4' width='800' height='600'/%3E%3Cg%3E%3Ccircle cx='650' cy='300' r='200' fill='%2378845b' opacity='0.3'/%3E%3Crect x='300' y='150' width='350' height='300' rx='10' fill='%23286177' stroke='%231a4a5a' stroke-width='8'/%3E%3Crect x='310' y='160' width='330' height='40' rx='5' fill='%235a9bb5'/%3E%3Crect x='320' y='220' width='100' height='5' rx='2' fill='%235a9bb5'/%3E%3Crect x='320' y='235' width='80' height='5' rx='2' fill='%235a9bb5'/%3E%3Crect x='320' y='250' width='60' height='5' rx='2' fill='%235a9bb5'/%3E%3Ccircle cx='380' cy='330' r='40' fill='none' stroke='%23cca76f' stroke-width='8'/%3E%3Cpath d='M380 300 L400 330 L440 270' fill='none' stroke='%23286177' stroke-width='6' stroke-linecap='round'/%3E%3Crect x='330' y='400' width='20' height='30' fill='%23286177'/%3E%3Crect x='360' y='380' width='20' height='50' fill='%23286177'/%3E%3Crect x='390' y='360' width='20' height='70' fill='%23286177'/%3E%3Cpath d='M420 370 L470 320' stroke='%23286177' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M430 400 L450 380 L470 360' fill='none' stroke='%23286177' stroke-width='6' stroke-linecap='round'/%3E%3Cpolygon points='470,320 480,330 460,340' fill='%23286177'/%3E%3C/g%3E%3C/svg%3E") center/cover; }
+        .title { font-size: 36px; font-weight: bold; color: white; margin-bottom: 0.5rem; }
+        .subtitle { font-size: 16px; color: #bfdbfe; }
+        .header-right { text-align: right; color: white; }
+        .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 2rem 0; }
+        .metric-card { background: white; border-radius: 0.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); padding: 1rem; border-left: 4px solid; }
+        .metric-label { color: #64748b; font-size: 11px; margin-bottom: 0.25rem; }
+        .metric-value { font-size: 28px; font-weight: bold; }
+        .metric-sub { color: #64748b; font-size: 11px; margin-top: 0.25rem; }
+        .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
+        .chart-card { background: white; border-radius: 0.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); padding: 1.5rem; }
+        .chart-title { color: #286177; font-size: 18px; font-weight: 600; margin-bottom: 1rem; }
+        .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+        .demo-card { padding: 0.75rem; background: linear-gradient(to bottom right, #eff6ff, white); border: 1px solid #dbeafe; border-radius: 0.5rem; text-align: center; transition: box-shadow 0.3s; }
+        .demo-card:hover { box-shadow: 0 10px 15px rgba(0,0,0,0.1); }
+        .demo-value { font-size: 32px; font-weight: bold; margin-bottom: 0.25rem; }
+        .demo-label { font-size: 11px; color: #334155; font-weight: 500; line-height: 1.2; min-height: 32px; display: flex; align-items: center; justify-content: center; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 0.75rem 1rem; color: #286177; font-size: 12px; border-bottom: 2px solid #bfdbfe; }
+        th.right, td.right { text-align: right; }
+        td { padding: 0.75rem 1rem; font-size: 12px; border-bottom: 1px solid #f1f5f9; }
+        .totals { background: #eff6ff; font-weight: bold; }
+        .notes { background: #e0f2f7; border-radius: 0.5rem; padding: 1rem; color: #64748b; font-size: 12px; margin-top: 1.5rem; }
+        canvas { max-width: 100%; }
+        @media (max-width: 768px) {
+            .chart-grid { grid-template-columns: 1fr; }
+            .header-content { flex-direction: column; }
+            .header-right { text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="logo"></div>
+                    <div>
+                        <h1 class="title">Raboti Semi Tech Results</h1>
+                        <p class="subtitle">Overview of applications and capital distribution</p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div style="font-size: 14px; color: #bfdbfe;">Last Updated</div>
+                    <div style="font-size: 16px; font-weight: 600;">Dec 2025</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="metrics">
+            <div class="metric-card" style="border-color: #286177;">
+                <div class="metric-label">Total Beneficiaries Reached</div>
+                <div class="metric-value" style="color: #286177;">100</div>
+            </div>
+            <div class="metric-card" style="border-color: #78845b;">
+                <div class="metric-label">Started Process</div>
+                <div class="metric-value" style="color: #78845b;">49</div>
+            </div>
+            <div class="metric-card" style="border-color: #cca76f;">
+                <div class="metric-label">Total Capital Discussed</div>
+                <div class="metric-value" style="color: #cca76f;">₪75,900</div>
+            </div>
+            <div class="metric-card" style="border-color: #5a9bb5;">
+                <div class="metric-label">Highly Likely Unlocked</div>
+                <div class="metric-value" style="color: #5a9bb5;">₪42,950</div>
+                <div class="metric-sub">26 people</div>
+            </div>
+            <div class="metric-card" style="border-color: #a0b084;">
+                <div class="metric-label">Already in Bank</div>
+                <div class="metric-value" style="color: #a0b084;">₪15,500</div>
+                <div class="metric-sub">5 people</div>
+            </div>
+            <div class="metric-card" style="border-color: #286177;">
+                <div class="metric-label">Avg Application</div>
+                <div class="metric-value" style="color: #286177;">₪1,549</div>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-card">
+                <h2 class="chart-title">Number of People by Likelihood of Application</h2>
+                <canvas id="chart1"></canvas>
+            </div>
+            <div class="chart-card">
+                <h2 class="chart-title">Capital Amount by Likelihood of Application</h2>
+                <canvas id="chart2"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-card">
+                <h2 class="chart-title">Number of People by Benefits Category</h2>
+                <canvas id="chart3"></canvas>
+            </div>
+            <div class="chart-card">
+                <h2 class="chart-title">Capital Amount by Benefits Category</h2>
+                <canvas id="chart4"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-card">
+                <h2 class="chart-title">Capital Share by Benefits Category</h2>
+                <canvas id="chart5"></canvas>
+            </div>
+            <div class="chart-card">
+                <h2 class="chart-title">Distribution by Cohort</h2>
+                <canvas id="chart6"></canvas>
+                <div style="margin-top: 1rem; color: #64748b; font-size: 12px;">
+                    <p><strong>Total Opportunities:</strong> 99 | <strong>Total Filled:</strong> 47</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-card" style="margin-bottom: 1.5rem;">
+            <h2 class="chart-title">Demographics Overview</h2>
+            <div class="demo-grid" id="demographics"></div>
+        </div>
+
+        <div class="chart-card">
+            <h2 class="chart-title">Detailed Breakdown by Benefits Category</h2>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Benefits Category</th>
+                            <th class="right">Highly Likely</th>
+                            <th class="right">Partial</th>
+                            <th class="right">Info-only</th>
+                            <th class="right">Total People</th>
+                            <th class="right">Total Capital</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="font-weight: 500;">Emotional treatment</td>
+                            <td class="right">11 (₪16,500)</td>
+                            <td class="right">7 (₪10,500)</td>
+                            <td class="right">3 (₪4,500)</td>
+                            <td class="right" style="font-weight: 600;">21</td>
+                            <td class="right" style="font-weight: 600;">₪31,500</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: 500;">Students</td>
+                            <td class="right">2 (₪13,000)</td>
+                            <td class="right">0 (₪0)</td>
+                            <td class="right">1 (₪6,500)</td>
+                            <td class="right" style="font-weight: 600;">3</td>
+                            <td class="right" style="font-weight: 600;">₪19,500</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: 500;">Childcare/babysitter</td>
+                            <td class="right">6 (₪12,000)</td>
+                            <td class="right">4 (₪8,000)</td>
+                            <td class="right">1 (₪2,000)</td>
+                            <td class="right" style="font-weight: 600;">11</td>
+                            <td class="right" style="font-weight: 600;">₪22,000</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: 500;">Home repairs</td>
+                            <td class="right">3 (₪1,000)</td>
+                            <td class="right">3 (₪750)</td>
+                            <td class="right">1 (₪250)</td>
+                            <td class="right" style="font-weight: 600;">8</td>
+                            <td class="right" style="font-weight: 600;">₪2,000</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: 500;">Highway 6</td>
+                            <td class="right">3 (₪450)</td>
+                            <td class="right">2 (₪300)</td>
+                            <td class="right">1 (₪150)</td>
+                            <td class="right" style="font-weight: 600;">6</td>
+                            <td class="right" style="font-weight: 600;">₪900</td>
+                        </tr>
+                        <tr class="totals">
+                            <td>TOTALS</td>
+                            <td class="right">26 (₪42,950)</td>
+                            <td class="right">16 (₪19,550)</td>
+                            <td class="right">7 (₪13,400)</td>
+                            <td class="right">49</td>
+                            <td class="right">₪75,900</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="notes">
+            <p style="margin-bottom: 0.25rem;"><strong>Notes:</strong></p>
+            <p>• Average capital: Self-reported ₪3,100 / $969 | Likely ₪1,652 / $516 | Total ₪1,549 / $484</p>
+            <p>• No response applications: 10 people (not included in capital calculations)</p>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <script>
+        const colors = ['#286177', '#78845b', '#cca76f', '#5a9bb5', '#a0b084'];
+        
+        // Chart 1: People by Likelihood
+        new Chart(document.getElementById('chart1'), {
+            type: 'bar',
+            data: {
+                labels: ['Highly likely', 'Partial', 'Info-only', 'No response'],
+                datasets: [{
+                    label: 'Number of People',
+                    data: [26, 16, 7, 10],
+                    backgroundColor: colors
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: true }
+        });
+
+        // Chart 2: Capital by Likelihood
+        new Chart(document.getElementById('chart2'), {
+            type: 'bar',
+            data: {
+                labels: ['Highly likely', 'Partial', 'Info-only', 'No response'],
+                datasets: [{
+                    label: 'Capital ($)',
+                    data: [42950, 19550, 13400, 0],
+                    backgroundColor: colors
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: true }
+        });
+
+        // Chart 3: People by Benefits
+        new Chart(document.getElementById('chart3'), {
+            type: 'bar',
+            data: {
+                labels: ['Emotional treatment', 'Students', 'Childcare', 'Home repairs', 'Highway 6'],
+                datasets: [{
+                    label: 'Number of People',
+                    data: [21, 3, 11, 8, 6],
+                    backgroundColor: colors
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: true }
+        });
+
+        // Chart 4: Capital by Benefits
+        new Chart(document.getElementById('chart4'), {
+            type: 'bar',
+            data: {
+                labels: ['Emotional treatment', 'Students', 'Childcare', 'Home repairs', 'Highway 6'],
+                datasets: [{
+                    label: 'Capital ($)',
+                    data: [31500, 19500, 22000, 2000, 900],
+                    backgroundColor: colors
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: true }
+        });
+
+        // Chart 5: Pie Chart
+        new Chart(document.getElementById('chart5'), {
+            type: 'pie',
+            data: {
+                labels: ['Emotional treatment', 'Students', 'Childcare', 'Home repairs', 'Highway 6'],
+                datasets: [{
+                    data: [31500, 19500, 22000, 2000, 900],
+                    backgroundColor: colors
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: true }
+        });
+
+        // Chart 6: Cohort Distribution
+        new Chart(document.getElementById('chart6'), {
+            type: 'bar',
+            data: {
+                labels: ['Friends & family', '2 small WA groups', 'Large WA group'],
+                datasets: [
+                    {
+                        label: 'Got Opportunity',
+                        data: [23, 36, 40],
+                        backgroundColor: '#cca76f'
+                    },
+                    {
+                        label: 'Filled Out Survey',
+                        data: [23, 14, 10],
+                        backgroundColor: '#78845b'
+                    }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: true }
+        });
+
+        // Demographics
+        const demographics = [
+            { label: 'Served >120 days from Oct 2023', value: 66, color: '#286177' },
+            { label: 'Served >60 days from Oct 2023', value: 87, color: '#78845b' },
+            { label: 'Married', value: 78, color: '#cca76f' },
+            { label: 'Have at least 1 child under 14', value: 61, color: '#5a9bb5' },
+            { label: 'Employees in companies (100%)', value: 66, color: '#a0b084' },
+            { label: 'Self employed', value: 23, color: '#286177' },
+            { label: 'Unemployed', value: 10, color: '#78845b' },
+            { label: 'Unemployed spouse', value: 10, color: '#cca76f' },
+            { label: 'Self employed spouse', value: 79, color: '#5a9bb5' },
+            { label: 'Spouse is employee in company', value: 11, color: '#a0b084' },
+            { label: 'Students', value: 24, color: '#286177' },
+            { label: 'Applied for benefits', value: 51, color: '#78845b' },
+            { label: 'From those who applied - approved', value: 79, color: '#cca76f' }
+        ];
+
+        const demoContainer = document.getElementById('demographics');
+        demographics.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'demo-card';
+            card.innerHTML = `
+                <div class="demo-value" style="color: ${item.color};">${item.value}%</div>
+                <div class="demo-label">${item.label}</div>
+            `;
+            demoContainer.appendChild(card);
+        });
+    </script>
+</body>
+</html>
